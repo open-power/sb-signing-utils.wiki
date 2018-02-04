@@ -4,7 +4,6 @@
 
 <font size="+2">'''Users and Signers Guide'''</font>
 
-
 <span id="anchor"></span>Version 0.4 draft 1
 
 
@@ -56,7 +55,9 @@ Secure boot works by establishing a ''chain of trust ''for all executable compon
 
 The POWER secure boot function comprises two security domains, the ''firmware domain'' and the ''operating system (OS) domain''. The firmware domain governs the boot of platform firmware up to and including Petitboot (the firmware-level bootloader). The operating system domain governs the boot of the target OS or hypervisor. This is shown in figure 1.
 
-[[File:Pictures/figure1.png|frame|none|346x377px|alt=|caption Figure 1: OpenPOWER boot flow]]
+[[/images/figure1.png|caption Figure 1: OpenPOWER boot flow]]
+
+<font size="-1">'''Figure 1: OpenPOWER boot flow'''</font>
 
 This document focuses on the signing operations for the firmware domain.
 
@@ -113,9 +114,9 @@ Figure 2 shows a simplified view of the container layout. The header is created 
 # Requests a signature over the prefix header to be created by the holder(s) of the three HW keys and adds these signatures to a region immediately following the prefix header. (In a manner of speaking, the FW keys are the "payload" signed by the HW keys.) 
 # Adds a copy of the public HW keys to a region called the ''hardware header'', and a copy of the FW public keys to the "payload" region of the prefix header.
 
+[[/images/figure3.png|caption Figure 2: How a secure container is constructed]]
 
-
-[[File:Pictures/figure3.png|frame|none|346x314px|alt=|caption Figure 2: How a secure container is constructed]]
+<font size="-1">'''Figure 2: How a secure container is constructed'''</font>
 
 Note that the diagram shows the signing operations as being performed by HW and FW keys in the container header. In fact, the signing operations use the ''private'' HW and FW keys, which are kept secure. The keys added to the container header are the ''public'' keys, used for verification. The signing flow in the diagram is only a schematic representation.
 
@@ -131,9 +132,10 @@ OpenPOWER firmware consists of several containers, packaged into a partitioned P
 
 Figure 3 shows the PNOR image layout. After the component headers are created, the process adds the containerized components to the PNOR image, with any necessary padding, then creates a table of contents (TOC) listing the partition offsets.
 
+[[/images/figure4.png|caption Figure 3: PNOR image layout]]
 
+<font size="-1">'''Figure 3: PNOR image layout'''</font>
 
-[[File:Pictures/figure4.png|frame|none|210x324px|alt=|caption Figure 3: PNOR image layout]]
 
 == <span id="anchor-9"></span>Key management and Separation of Duties ==
 
