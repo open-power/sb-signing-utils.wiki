@@ -4,7 +4,7 @@
 
 <font size="+2">'''Users and Signers Guide'''</font>
 
-<span id="anchor"></span>Version 0.4 draft 1
+<span id="anchor"></span>Version 0.4 draft 2
 
 
 Author: Dave Heller (hellerda at us.ibm.com)
@@ -174,7 +174,7 @@ Signtool was designed to be run automatically by op-build or to be used stand-al
 
 Your usage will depend on your choice of signing mode, and whether you are using signtool under op-build or stand-alone, as described in this document.
 
-Signtool is supported on Linux and AIX, on x86_64 and PPC and architectures, in big and little endian.
+Signtool is supported on Linux and AIX, on x86_64 and PPC architectures, in big and little endian.
 
 == <span id="anchor-13"></span>Signtool modes of operation ==
 
@@ -783,8 +783,8 @@ There are a few properties that may be set via op-build _defconfig, or in some c
 Table 6: Configuration properties settable via op-build _defconfg
 
 * BR2_OPENPOWER_SECUREBOOT_SIGN_MODE may be set in the _defconfig, or on the op-build command line.
-* BR2_OPENPOWER_SECUREBOOT_NO_KEY_TRANSITION, BR2_OPENPOWER_SECUREBOOT_KEY_TRANSITION_TO_DEV and BR2_OPENPOWER_SECUREBOOT_KEY_TRANSITION_TO_PROD '''must''' be set in the _defconfig, if'' ''changed from the default value, because several op-build components outside of signtool need to have awareness of these options, and signtool does not consume these properties directly.
-* BR2_OPENPOWER_SECUREBOOT_CONTAINER_VALIDATE, BR2_OPENPOWER_SECUREBOOT_CONTAINER_VERIFY and BR2_OPENPOWER_SECUREBOOT_PASS_ON_VALIDATION_ERROR '''may''' be set in the _defconfig, if'' ''changed from the default value. 
+* BR2_OPENPOWER_SECUREBOOT_NO_KEY_TRANSITION, BR2_OPENPOWER_SECUREBOOT_KEY_TRANSITION_TO_DEV and BR2_OPENPOWER_SECUREBOOT_KEY_TRANSITION_TO_PROD may be set in the _defconfig, or on the op-build command line.
+* BR2_OPENPOWER_SECUREBOOT_CONTAINER_VALIDATE, BR2_OPENPOWER_SECUREBOOT_CONTAINER_VERIFY and BR2_OPENPOWER_SECUREBOOT_PASS_ON_VALIDATION_ERROR may be set in the _defconfig, or on the op-build command line.
 
 == <span id="anchor-20"></span>Recommendations on which configuration methods to use ==
 
@@ -1867,7 +1867,7 @@ Handling signing request "signtool_1517086312_WOFDATA.tgz" with label: WOFDATA
 </pre>
 </li>
 
-<li><p>The directory specified by ''--archiveOut'' should now contain an export archive for every singing request that was input. The archives contain the FW key signatures:</p>
+<li><p>The directory specified by ''--archiveOut'' should now contain an export archive for every signing request that was input. The archives contain the FW key signatures:</p>
 <pre>
 $ tree /tmp/archive.signed /
 /tmp/archive.signed/
@@ -1894,7 +1894,7 @@ $ tree /tmp/archive.signed /
 
 == <span id="anchor-57"></span>Step 3 &mdash; Create the completed PNOR under op-build ==
 
-The signatures from the singing operations in step 2 are returned to op-build for the final container creation. The signatures are contained in the archive files. There will be up to three archives containing the HW key signatures, depending on how many independent signers A,B,C. There will be up to three archives ''per firmware image'', depending on how many independent signers P,Q,R. 
+The signatures from the signing operations in step 2 are returned to op-build for the final container creation. The signatures are contained in the archive files. There will be up to three archives containing the HW key signatures, depending on how many independent signers A,B,C. There will be up to three archives ''per firmware image'', depending on how many independent signers P,Q,R. 
 
 <ol style="list-style-type: decimal;">
 <li><p>For simplicity we'll assume the archives are copied back to the op-build machine to a directory with the same name:</p>
@@ -1924,7 +1924,7 @@ $ tree /tmp/archive.signed /
 
 <li><p>All the above archives are to be imported. The following a shell snippet will set SB_ARCHIVE_IN to a comma-delimited list of all files in the directory:</p>
 <pre>
-$ export SB_ARCHIVE_IN=$(find /tmp/archive.signed/ -name \*.tgz -exec echo -n &quot;{}, &quot; \; | sed 's/, $//')</p>
+$ export SB_ARCHIVE_IN=$(find /tmp/archive.signed/ -name \*.tgz -exec echo -n "{}, " \; | sed 's/, $//')
 $ echo $SB_ARCHIVE_IN
 /tmp/archive.signed/signtool_1517089956_WOFDATA.tgz, /tmp/archive.signed/signtool_1517089956_SBE.tgz, /tmp/archive.signed/signtool_1517089956_PAYLOAD.tgz, /tmp/archive.signed/signtool_1517089956_OCC.tgz, /tmp/archive.signed/signtool_1517089956_MEMD.tgz, /tmp/archive.signed/signtool_1517089956_IMA_CATA.tgz, /tmp/archive.signed/signtool_1517089956_HDAT.tgz, /tmp/archive.signed/signtool_1517089956_HCODE.tgz, /tmp/archive.signed/signtool_1517089956_HBRT.tgz, /tmp/archive.signed/signtool_1517089956_HBI.tgz, /tmp/archive.signed/signtool_1517089956_HBD.tgz, /tmp/archive.signed/signtool_1517089956_HBB.tgz, /tmp/archive.signed/signtool_1517089956_HBBL.tgz, /tmp/archive.signed/signtool_1517089956_CAPP.tgz, /tmp/archive.signed/signtool_1517089956_BOOTKERN.tgz, /tmp/archive.signed/signtool_HW_key_C_sig.tgz, /tmp/archive.signed/signtool_HW_key_B_sig.tgz, /tmp/archive.signed/signtool_HW_key_A_sig.tgz
 </pre>
@@ -1934,12 +1934,6 @@ $ echo $SB_ARCHIVE_IN
 <pre>
 $ unset SB_ARCHIVE_OUT
 </pre>
-
-<li><p>If you previously set ''SB_PASS_ON_ERROR'' you may unset it now:</p>
-<pre>
-$ unset SB_PASS_ON_ERROR
-</pre>
-</li>
 
 <li><p>Now run op-build in independent mode:</p>
 <pre>
@@ -2011,10 +2005,81 @@ Notes:
 * All files are imported for every module, due to a limitation in signtool's import function. This is not necessary but shouldn't cause any problems. It will be fixed in a future release of signtool.
 
 
+== <span id="anchor-58"></span>Step 4 &mdash; Create the completed PNOR under op-build ==
 
-= <span id="anchor-58"></span>Using VALIDATE and VERIFY =
+In the previous operation, all component containers should pass validation and verification, except for HBI. This is because the HBI component has a dependency on a signature from a different module, HBB. (Part of the signature data from HBB is used as a seed for secure hashing operations in the build of HBI.) For this reason, you must re-sign HBI and import the new signature to op-build for an additional, final pass of ''openpower-pnor-rebuild''.
+
+To do this you must generate a new signing request for HBI, sign that request individually, and return the result to op-build. It's essentially the same sequence as the previous three steps, but the result is a new signature for only the one module.
+
+=== <span id="anchor-59"></span>Step 4.1 &mdash; Regenerate the signing request for HBI ===
+
+Although the one is all you need, it's easier to regenerate all. This is the same as the original Step 1, with a few additional tasks. First, you must delete the HBI software key signature(s) P,Q,R from the signtool cache, to force signtool to regenerate them:
+<pre>
+$ find ./output/host/ -type d -name HBI -exec find {} -type f -name SW_key_*.sig \; | xargs rm
+</pre>
 
 
+Now delete all the signing requests from the original Step 1 (they are no longer needed):
+<pre>
+$ rm /tmp/archive.requested/*
+</pre>
+
+Now you may proceed as in the original Step 1. There are no archives to import, and the new export archives will go to the selected directory:
+<pre>
+$ unset SB_ARCHIVE_IN
+$ export SB_ARCHIVE_OUT=/tmp/archive.requested/
+</pre>
+
+Now run op-build in independent mode:
+<pre>
+$ op-build BR2_OPENPOWER_SECUREBOOT_SIGN_MODE=independent openpower-pnor-rebuild
+</pre>
+
+When signtool runs, it will recreate '''all''' the signing requests and export them to: ''/tmp/archive.requested/''. The only request of interest is for HBI.
+
+
+=== <span id="anchor-60"></span>Step 4.2 &mdash; Create the new signature ===
+
+Now you must generate a new signature for HBI. As before, the request may be copied to different machine for signing. Since there is only one request to sign, it's easiest to just run ''crtSignedContainer.sh ''stand-alone. Assuming the same directory structure as before:
+
+<pre>
+$ crtSignedContainer.sh -m independent -p /tmp/keys/sw_key_p.key --label HBI \
+  --archiveIn /tmp/archive.requested/signtool_*_HBI.tgz
+  --archiveOut /tmp/archive.signed/
+</pre>
+
+
+
+=== <span id="anchor-61"></span>Step 4.3 &mdash; Import the new signature back to op-build ===
+
+As before, copy the new signature archive back to the op-build machine and place it in ''/tmp/archive.signed''. ''Be sure to delete any previous signature archive for HBI, but only for HBI, when installing the new file''. The contents of ''/tmp/archive.signed'' will be identical to before, except the HBI file will be newer. The contents of ''/tmp/archive.requested'' are no longer relevant.
+
+Again run the shell snippet to set SB_ARCHIVE_IN to a comma-delimited list. The result is the same as before, except the HBI file will be newer:
+<pre>
+$ export SB_ARCHIVE_IN=$(find /tmp/archive.signed/ -name \*.tgz -exec echo -n "{}, " \; | sed 's/, $//')
+$ echo $SB_ARCHIVE_IN
+/tmp/archive.signed/signtool_1517089956_WOFDATA.tgz, /tmp/archive.signed/signtool_1517089956_SBE.tgz, /tmp/archive.signed/signtool_1517089956_PAYLOAD.tgz, /tmp/archive.signed/signtool_1517089956_OCC.tgz, /tmp/archive.signed/signtool_1517089956_MEMD.tgz, /tmp/archive.signed/signtool_1517089956_IMA_CATA.tgz, /tmp/archive.signed/signtool_1517089956_HDAT.tgz, /tmp/archive.signed/signtool_1517089956_HCODE.tgz, /tmp/archive.signed/signtool_1517089956_HBRT.tgz, /tmp/archive.signed/signtool_1517093333_HBI.tgz, /tmp/archive.signed/signtool_1517089956_HBD.tgz, /tmp/archive.signed/signtool_1517089956_HBB.tgz, /tmp/archive.signed/signtool_1517089956_HBBL.tgz, /tmp/archive.signed/signtool_1517089956_CAPP.tgz, /tmp/archive.signed/signtool_1517089956_BOOTKERN.tgz, /tmp/archive.signed/signtool_HW_key_C_sig.tgz, /tmp/archive.signed/signtool_HW_key_B_sig.tgz, /tmp/archive.signed/signtool_HW_key_A_sig.tgz
+</pre>
+
+There are no archives to export, so:
+<pre>
+$ unset SB_ARCHIVE_OUT
+</pre>
+
+If you previously set ''SB_PASS_ON_ERROR'' you may unset it now:
+<pre>
+$ unset SB_PASS_ON_ERROR
+</pre>
+
+Now run op-build one more time in independent mode:
+<pre>
+$ op-build BR2_OPENPOWER_SECUREBOOT_SIGN_MODE=independent openpower-pnor-rebuild
+</pre>
+
+All containers should now pass the VALIDATION and VERIFICATION checks, an you should have a secure-bootable image in ''./output/images/''. 
+
+
+= <span id="anchor-62"></span>Using VALIDATE and VERIFY =
 
 Signtool includes a built-in container validation and verification function that may be used when signtool stand-alone or under op-build. The operation is controlled by three configuration properties, SB_VALIDATE, SB_VERIFY and SB_PASS_ON_ERROR. These properties may be set by environment, command-line or INI.
 
@@ -2028,7 +2093,7 @@ The VERIFY function checks the hash of the HW keys A,B,C in the container header
 
 The PASS_ON_ERROR property determines the error handling. If true, and either SB_VALIDATE or SB_VERIFY is set, and an error is encountered on either (or both) operation(s), signtool will ignore the error. If false (the default), signtool will return a non-zero exit code; if running under op-build this will cause the current operation to abort. When running stand-alone, there is no change to signtool behavior besides the exit code. It is up to the user to check, and take possible action based on the exit code.
 
-== <span id="anchor-59"></span>Generating the HW keys hash for with use with SB_VERIFY ==
+== <span id="anchor-63"></span>Generating the HW keys hash for with use with SB_VERIFY ==
 
 The SB_VERIFY property holds the hash of the HW keys to compare to. The value should be the same as the value expected to be installed SEEPROM on the target machine on which the firmware is intended to boot.
 
@@ -2093,13 +2158,13 @@ $HOME/openpower/package/sb-signing-utils/keys/hw_keys_hash.md
 
 
 
-= <span id="anchor-60"></span>Installing signtool for stand-alone use =
+= <span id="anchor-64"></span>Installing signtool for stand-alone use =
 
 To install signtool and signframework for execution outside of op-build, build the projects from the upstream source code.
 
-== <span id="anchor-61"></span>Build and install sb-signing-utils ==
+== <span id="anchor-65"></span>Build and install sb-signing-utils ==
 
-<span id="anchor-62"></span>To &quot;make install&quot; the signtool:
+<span id="anchor-66"></span>To &quot;make install&quot; the signtool:
 
 <pre>
 git clone https://github.com/open-power/sb-signing-utils.git
@@ -2117,7 +2182,7 @@ make uninstall bindir=/preferred/install/path/
 </pre>
 
 
-== <span id="anchor-63"></span>Build and install sb-signing-framework ==
+== <span id="anchor-67"></span>Build and install sb-signing-framework ==
 
 To &quot;make install&quot; the signframework client:
 
@@ -2135,7 +2200,7 @@ make uninstall bindir=/preferred/install/path/
 </pre>
 
 
-== <span id="anchor-64"></span>Ensure signtool and signframework executables are in PATH ==
+== <span id="anchor-68"></span>Ensure signtool and signframework executables are in PATH ==
 
 After installing the packages, make sure the installed executables are in the execution PATH. For example:
 
@@ -2147,7 +2212,7 @@ PATH=/preferred/install/path/:$PATH
 
 
 
-== <span id="anchor-65"></span>Running signtool using op-build binaries ==
+== <span id="anchor-69"></span>Running signtool using op-build binaries ==
 
 To run signtool and signframework on an op-build system, but outside the op-build environment, you may use the executables built under op-build. Simply set your execution PATH to include the op-build "host" executable directory. For example:
 
@@ -2156,10 +2221,10 @@ $ PATH=$HOME/op-build/output/host/usr/bin/:$PATH
 </pre>
 
 
-= <span id="anchor-66"></span>Problem Determination  =
+= <span id="anchor-70"></span>Problem Determination  =
 
 
-== <span id="anchor-67"></span>Troubleshooting Development mode operation stand-alone ==
+== <span id="anchor-71"></span>Troubleshooting Development mode operation stand-alone ==
 
 <ol style="list-style-type: decimal;">
 <li><p>Following is an example of successful signtool operation in development (local) mode:</p>
@@ -2198,7 +2263,7 @@ Container validity check PASSED. Container verification check PASSED.
 </ol>
 
 
-== <span id="anchor-68"></span>Troubleshooting Production mode operation stand-alone ==
+== <span id="anchor-72"></span>Troubleshooting Production mode operation stand-alone ==
 
 <ol style="list-style-type: decimal;">
 <li><p>Following is an example of successful signtool operation in production mode:</p>
@@ -2265,7 +2330,7 @@ Container validity check PASSED. Container verification check PASSED.
 </ol>
 
 
-== <span id="anchor-69"></span>Troubleshooting Development mode operation in op-build ==
+== <span id="anchor-73"></span>Troubleshooting Development mode operation in op-build ==
 
 <ol style="list-style-type: decimal;">
 <li>In op-build, the container signing operations are invoked toward the end of the op-build process, during PNOR image construction. If a failure is signing-related, the failure will likely occur in this phase. Output from the signtool, similar to that shown in the previous sections, will be seen on the op-build console for every container signed.
@@ -2301,7 +2366,7 @@ $ op-build BR2_OPENPOWER_SECUREBOOT_SIGN_MODE=production \
 </ol>
 
 
-== <span id="anchor-70"></span>Troubleshooting Production mode operation in op-build ==
+== <span id="anchor-74"></span>Troubleshooting Production mode operation in op-build ==
 
 <ol style="list-style-type: decimal;">
 <li><p>If a failure is determined to be signing-related, try running op-build with default settings in development mode:</p>
@@ -2358,7 +2423,7 @@ $ op-build BR2_OPENPOWER_SECUREBOOT_SIGN_MODE=production \
 
 
 
-= <span id="anchor-71"></span>Threats and vulnerabilities  =
+= <span id="anchor-75"></span>Threats and vulnerabilities  =
 
 
 
@@ -2366,7 +2431,7 @@ The POWER firmware signing process aims to produce an installable firmware packa
 
 To ensure the legitimacy of packages released as "signed firmware", IBM (or the ODM) must be confident that the signing process is free from vulnerabilities. If an attacker is able to subvert the signing process, it may be possible for the attacker to inject rogue code into a legitimately signed package, or to be able to obtain legitimate signatures for rogue code that the attacker may distribute independently. While these threats are relatively difficult to carry out, since the firmware signing process typically occurs "in-house", close (in time) to the point of manufacture, and (typically) by a small number of individuals, the threats must be understood, and mitigated as needed. This section attempts to identify these threats and vulnerabilities.
 
-== <span id="anchor-72"></span>Vulnerabilities in the hand-off of HW key signatures to FW key signers ==
+== <span id="anchor-76"></span>Vulnerabilities in the hand-off of HW key signatures to FW key signers ==
 
 In the production signing process, the HW key signing may be done as a stand-alone operation, with the completed signatures "handed off" to the FW key signers. The hand-off archive contains artifacts that will be imported by the FW key signers, including. This section considers the potential vulnerabilities in the hand-off process.
 
@@ -2406,11 +2471,11 @@ Mitigations:
 
 
 
-=== <span id="anchor-73"></span>Attacks and Mitigations ===
+=== <span id="anchor-77"></span>Attacks and Mitigations ===
 
 
 
-: <span id="anchor-74"></span>'''ATTACK 1:''' Attacker attempts to replace HW keys in archive with his own set of keys.
+: <span id="anchor-78"></span>'''ATTACK 1:''' Attacker attempts to replace HW keys in archive with his own set of keys.
 
 : ''Target operation'': FW key signing operation, where artifacts are imported.
 
@@ -2424,7 +2489,7 @@ Mitigations:
 
 
 -----
-: <span id="anchor-75"></span>'''ATTACK 2:''' Attacker attempts to replace HW key signatures in archive with his own set signatures.
+: <span id="anchor-79"></span>'''ATTACK 2:''' Attacker attempts to replace HW key signatures in archive with his own set signatures.
 
 : ''Target operation'': FW key signing operation, where artifacts are imported.
 
@@ -2438,13 +2503,13 @@ Mitigations:
 
 
 -----
-: <span id="anchor-76"></span>'''ATTACK 3:''' Attacker attempts to introduce a rogue set of FW keys in the archive, in hopes FW signer will import them.
+: <span id="anchor-80"></span>'''ATTACK 3:''' Attacker attempts to introduce a rogue set of FW keys in the archive, in hopes FW signer will import them.
 
 : See ATTACK 4.
 
 
 -----
-: <span id="anchor-77"></span>'''ATTACK 4:''' Attacker attempts to introduce a rogue set of FW key signatures in the archive, in hopes FW signer will import them.
+: <span id="anchor-81"></span>'''ATTACK 4:''' Attacker attempts to introduce a rogue set of FW key signatures in the archive, in hopes FW signer will import them.
 
 : ''Target operation'': FW key signing operation, where artifacts are imported
 
@@ -2468,15 +2533,15 @@ Mitigations:
 </ul>
 
 -----
-: <span id="anchor-78"></span>'''ATTACK 5:''' Attacker attempts to introduce a rogue Hardware or Prefix header in the archive, in hopes FW signer will import it.</li></ul>
+: <span id="anchor-82"></span>'''ATTACK 5:''' Attacker attempts to introduce a rogue Hardware or Prefix header in the archive, in hopes FW signer will import it.</li></ul>
 
 : ''Target operation'': FW key signing operation, where artifacts are imported
 
-: ''Disposition'': N/A (not applicable): There is currently *no mechanism* for replacing the Hardware or Prefix headers via import, in Production mode. These headers are '''always''' regenerated.
+: ''Disposition'': Not applicable: There is currently *no mechanism* for replacing the Hardware or Prefix headers via import, in Production mode. These headers are '''always''' regenerated.
 
 
 -----
-: <span id="anchor-79"></span>'''ATTACK 6:''' Attacker attempts to introduce a rogue Container Payload in the archive, in hopes FW signer will import it.
+: <span id="anchor-83"></span>'''ATTACK 6:''' Attacker attempts to introduce a rogue Container Payload in the archive, in hopes FW signer will import it.
 
 : ''Target operation'': FW key signing operation, where artifacts are imported
 
@@ -2484,7 +2549,7 @@ Mitigations:
 
 
 
-=== <span id="anchor-80"></span>Conclusions ===
+=== <span id="anchor-84"></span>Conclusions ===
 
 Even if the attacker is able to introduce or replace *all importable artifacts* in the archive (all keys and sigs), AND the FW key signer is running with NO PROTECTIONS ENABLED (i.e. no VALIDATION or VERIFICATION), and unknowingly imports all these artifacts to the container, it would produce a container *not bootable* on a machine with secure boot enabled.
 
@@ -2495,9 +2560,9 @@ Further: there is little to be gained by any of these attacks, since none of the
 
 
 
-== <span id="anchor-81"></span>Vulnerabilities in the operation of the Signframework Client ==
+== <span id="anchor-85"></span>Vulnerabilities in the operation of the Signframework Client ==
 
-=== <span id="anchor-82"></span>How signer authorization works with signframework ===
+=== <span id="anchor-86"></span>How signer authorization works with signframework ===
 
 The signframework client provides an interface to the signing server. The signing server is the machine physically hosting the Hardware Security Module (HSM, a.k.a. crypto card).
 
@@ -2507,15 +2572,15 @@ The signframework employs a &quot;SFTP dropbox&quot; method of message passing, 
 
 To provide authorization to the signframework, the client uses a standard, asymmetric SSH key. The public part is registered at the signing server, to allow the client to access the dropbox. The private part is held by an individual user (the &quot;signer&quot;), who initiates the connection to the SFTP dropbox. To provide a higher level of security, this private SSH key must be password-encyrpted as stored on disk. The signframework client enforces this restriction, stubbornly refusing to handle any key that is not in encrypted format. To use the key, the signer enters the password upon every request to the dropbox. The signframework client prompts for the password, accepting the input via (echo-suppressed) keyboard entry, reading the password in plaintext. The plaintext password is held only in the signframework client process memory; it is never written to disk [are we sure of this? is this designated as non-swappable memory?] and is discarded as soon as the private key is unlocked and read by the client.
 
-=== <span id="anchor-83"></span>Exploits and vulnerabilities of the signframework client ===
+=== <span id="anchor-87"></span>Exploits and vulnerabilities of the signframework client ===
 
 The system where the signframework client runs becomes a significant part of the overall attack surface. If an attacker is able to compromise this system, he may be able to fool the signer into signing some unauthorized payload, or worse: fool the signer into entering the password so it may be captured in plaintext. If the attacker can get the password, and the encrypted SSH key file (which is likely stored on disk, on or accessible by, the signframework machine), he may then be able to make requests to the signing server to sign some unauthorized payload with the signer's credential. This would then allow the attacker to introduce the unauthorized payload to a POWER server running in secure mode, and start the execution of some code that would otherwise not be permitted.
 
 The most direct way for an attacker to achieve this is hack the signtool code, to sign some arbitrary payload (or hash thereof); or to hack the signframework code, to capture the signer's password in plaintext. This may be mitigated by instructing (and/or enforcing) the signer to always pull the signtool and signframework code directly from a trusted source (e.g. the upstream repository) and rebuilt it, immediately prior to the signing operation; OR to otherwise check the integrity of the code, for example, by comparing the (hash of) the executable files to a &quot;reference manifest&quot; of trusted code. Or, the signtool and signframework packages could be themselves packaged in some secure container (i.e. &quot;code signed&quot;) to better ensure their integrity.
 
-But the vulnerably runs deeper than this, and touches the very essence of secure computing: If the machine on which the signtool or signframework code runs cannot be trusted, then &quot;all bets are off&quot; with regard to code integrity. If an attacker can gain control of the machine (or at least, the singer's login to the machine), the attacker could alter the environment to make it *appear* that the above integrity checks were successful, when in fact it is the attacker's code executing (or likely, circumventing) these checks. Simply put, if the signer cannot trust the machine where the signframework client runs, there is no way for the signer to be sure that the correct artifacts were retrieved, a legitimate payload was signed, or that his/her SSH key password is not exposed.
+But the vulnerably runs deeper than this, and touches the very essence of secure computing: If the machine on which the signtool or signframework code runs cannot be trusted, then &quot;all bets are off&quot; with regard to code integrity. If an attacker can gain control of the machine (or at least, the signer's login to the machine), the attacker could alter the environment to make it *appear* that the above integrity checks were successful, when in fact it is the attacker's code executing (or likely, circumventing) these checks. Simply put, if the signer cannot trust the machine where the signframework client runs, there is no way for the signer to be sure that the correct artifacts were retrieved, a legitimate payload was signed, or that his/her SSH key password is not exposed.
 
-=== <span id="anchor-84"></span>Conclusions ===
+=== <span id="anchor-88"></span>Conclusions ===
 
 In sum: if the signframework client is run from the machine where the container is constructed (i.e. the &quot;build&quot; machine), then that machine should be protected using the strongest security methods available to ensure it's integrity: This includes: secure boot of firmware and OS; driver signing (kernel space); codesigning of packages (user space); selinux, apparmor or equivalent; enforcement of any standard administrative policy to ensure integrity, e.g. password aging, restricting root login, use of su or sudo, etc.
 
