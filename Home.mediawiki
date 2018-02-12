@@ -23,6 +23,7 @@ Document contributors:
 * Pam Eggler
 * Chris Engel
 * Stewart Smith
+* Sub Swaminathan
 
 Secure container design by:
 
@@ -1908,7 +1909,7 @@ $ tree /tmp/archive.signed /
 </ol>
 
 
-== <span id="anchor-58"></span>Step 3 &mdash; Create the completed PNOR under op-build ==
+== <span id="anchor-58"></span>Step 3 &mdash; Import signatures into op-build ==
 
 The signatures from the signing operations in step 2 are returned to op-build for the final container creation. The signatures are contained in the archive files. There will be up to three archives containing the HW key signatures, depending on how many independent signers A,B,C. There will be up to three archives ''per firmware image'', depending on how many independent signers P,Q,R. 
 
@@ -2272,7 +2273,7 @@ verify=/path/to/hw_keys_hash_Production.md
 
 <li>If there are signatures to import, set SB_ARCHIVE_IN accordingly:
 <pre>
-$ export SB_ARCHIVE_IN=&quot;signtool_HW_key_A_sig_transition.tgz, signtool_HW_key_B_sig_transition.tgz, signtool_HW_key_C_sig_transition.tgz&quot;
+$ export SB_ARCHIVE_IN="signtool_HW_key_A_sig_transition.tgz, signtool_HW_key_B_sig_transition.tgz, signtool_HW_key_C_sig_transition.tgz"
 </pre>
 </li>
 
