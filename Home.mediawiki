@@ -2283,15 +2283,13 @@ $ unset SB_ARCHIVE_OUT
 
 <li>Run op-build as follows:
 <pre>
-$ SB_PROJECT_INI=/tmp/project.ini op-build \
-      BR2_OPENPOWER_SECUREBOOT_KEY_TRANSITION_TO_PROD=y
+$ op-build BR2_OPENPOWER_SECUREBOOT_KEY_TRANSITION_TO_PROD=y
 </pre>
 
 If op-build has already been run, you may run just the final PNOR rebuild:
 <pre>
-$ SB_PROJECT_INI=/tmp/project.ini op-build \
-      BR2_OPENPOWER_SECUREBOOT_KEY_TRANSITION_TO_PROD=y \
-      openpower-pnor-rebuild
+$ op-build BR2_OPENPOWER_SECUREBOOT_KEY_TRANSITION_TO_PROD=y \
+           openpower-pnor-rebuild
 </pre>
 </li>
 
