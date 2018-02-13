@@ -112,8 +112,8 @@ Figure 2 shows a simplified view of the container layout. The header is created 
 # Adds a (SHA512) hash of the firmware image (the container ''payload'') to a region of the header known as the ''firmware header''. 
 # Requests a signature over the firmware header to be created by the holder(s) of the three FW keys, then adds these signatures to an adjacent region immediately following the firmware header.
 # Calculates a hash of the three FW keys and adds this to a region of the header known as the ''prefix header''.
-# Requests a signature over the prefix header to be created by the holder(s) of the three HW keys and adds these signatures to a region immediately following the prefix header. (In a manner of speaking, the FW keys are the "payload" signed by the HW keys.) 
-# Adds a copy of the public HW keys to a region called the ''hardware header'', and a copy of the FW public keys to the "payload" region of the prefix header.
+# Requests a signature over the prefix header to be created by the holder(s) of the three HW keys and adds these signatures to a region immediately following the prefix header. (In a manner of speaking, the FW keys are the "payload" signed by the HW keys.) 
+# Adds a copy of the public HW keys to a region called the ''hardware header'', and a copy of the FW public keys to the "payload" region of the prefix header.
 
 [[/images/figure3.png|caption Figure 2: How a secure container is constructed]]
 
@@ -144,7 +144,7 @@ The private portions of the HW and FW keys will be managed by IBM, the ODM vendo
 
 Similarly, an OpenPOWER server purchased from an ODM vendor will ship with a hash of the ODM's HW keys installed in SEEPROM. Customers will obtain their firmware updates from the ODM, through their supported channels. 
 
-As mentioned, the use of (up to) three keys in each set, HW (A,B,C) and FW (P,Q,R), permits a separation of duties for each signing operation. When all three are used, secure boot requires a signature by all three keys to be present in the container header. These means that all three FW key holders must "sign off" on a firmware module to make it bootable, and all three HW key holders must sign off on the FW keys to authorize their respective modules.
+As mentioned, the use of (up to) three keys in each set, HW (A,B,C) and FW (P,Q,R), permits a separation of duties for each signing operation. When all three are used, secure boot requires a signature by all three keys to be present in the container header. These means that all three FW key holders must "sign off" on a firmware module to make it bootable, and all three HW key holders must sign off on the FW keys to authorize their respective modules.
 
 
 == <span id="anchor-10"></span>Updating the platform HW keys &mdash; Key Transition ==
@@ -315,7 +315,7 @@ These variables may be set for signtool running under op-build or stand-alone, a
 | string
 |-
 | Permitted values
-| Value may be a full path (starts with /) or relative path. If relative, interpreted as relative to current directory. Value may be a directory (ends with /) or a file. If a directory, archive will have a default filename of the form "signtool_&lt;ID&gt;.tgz", where &lt;ID&gt; is a unique identifier. If a file, archive is written to the filename specified.
+| Value may be a full path (starts with /) or relative path. If relative, interpreted as relative to current directory. Value may be a directory (ends with /) or a file. If a directory, archive will have a default filename of the form "signtool_&lt;ID&gt;.tgz", where &lt;ID&gt; is a unique identifier. If a file, archive is written to the filename specified.
 |-
 | Default
 | &lt; unset &gt;
@@ -344,7 +344,7 @@ These variables may be set for signtool running under op-build or stand-alone, a
 | valid path to a directory
 |-
 | Default
-| environment variable $TMPDIR; if unset, "/tmp/"
+| environment variable $TMPDIR; if unset, "/tmp/"
 |-
 | rowspan="4" | SB_KEEP_CACHE
 | Description
@@ -510,7 +510,7 @@ Notes:
 * Environment variable names are case sensitive
 * Do not use spaces surrounding the assignment operator ('=')
 * Use quotes for values containing spaces
-* You must "export" these variables when setting them, to ensure they are recognized by signtool. Alternately, you may add the variables to the command-line, separated by spaces, preceding the signtool command. For example:
+* You must "export" these variables when setting them, to ensure they are recognized by signtool. Alternately, you may add the variables to the command-line, separated by spaces, preceding the signtool command. For example:
 
 <pre>
   $ SB_PROJECT_INI=project.ini \
@@ -604,7 +604,7 @@ Note that when running under op-build, the signtool command-line options are not
 |
 In development mode: Path to the file containing HW key A,B,C in PEM format
 
-In production mode: special keywords "__get", "__getkey", "__getsig", "__skip"
+In production mode: special keywords "__get", "__getkey", "__getsig", "__skip"
 |-
 | type
 | string
@@ -623,7 +623,7 @@ In production mode: special keywords "__get", "__getkey", "__getsig", "__s
 |
 In development mode: Path to the file containing FW key P,Q,R in PEM format
 
-In production mode: special keywords "__get", "__getkey", "__getsig", "__skip"
+In production mode: special keywords "__get", "__getkey", "__getsig", "__skip"
 |-
 | type
 | string
@@ -695,7 +695,7 @@ Table 5: Configuration properties settable via INI file
 
 
 
-The INI file uses a format of [section] headers enclosed in brackets, followed by one or more "property = value" pairs. Here is a sample file:
+The INI file uses a format of [section] headers enclosed in brackets, followed by one or more "property = value" pairs. Here is a sample file:
 
 <pre>
 [signer]
@@ -729,7 +729,7 @@ Notes:
 * You may optionally use spaces surrounding the assignment operator ('=')
 * Lines beginning with ';' (semicolon) are treated as comments.
 
-One functional advantage to using an INI file: Because of the precedence, any property set in the INI will override the same property set by any other method. Enabling the INI requires the setting of only one configuration property: SB_PROJECT_INI or ''--project-config-file''. This means that the user may toggle the entire configuration within the INI, with just one "switch". This may be useful for testing, or for changing configurations in production.
+One functional advantage to using an INI file: Because of the precedence, any property set in the INI will override the same property set by any other method. Enabling the INI requires the setting of only one configuration property: SB_PROJECT_INI or ''--project-config-file''. This means that the user may toggle the entire configuration within the INI, with just one "switch". This may be useful for testing, or for changing configurations in production.
 
 
 
@@ -774,7 +774,7 @@ There are a few properties that may be set via op-build _defconfig, or in some c
 |-
 | rowspan="4" | BR2_OPENPOWER_SECUREBOOT_KEY_TRANSITION_TO_DEV
 | Description
-| Builds a PNOR that transitions Secure Boot keys to development keys and powers off the system. Only usable when system security has been disabled ("key recovery" image)
+| Builds a PNOR that transitions Secure Boot keys to development keys and powers off the system. Only usable when system security has been disabled ("key recovery" image)
 |-
 | type
 | boolean
@@ -787,7 +787,7 @@ There are a few properties that may be set via op-build _defconfig, or in some c
 |-
 | rowspan="4" | BR2_OPENPOWER_SECUREBOOT_KEY_TRANSITION_TO_PROD
 | Description
-| Builds a PNOR that transitions Secure Boot development keys to vendor supplied production keys and powers off the system. ("key transition" image)
+| Builds a PNOR that transitions Secure Boot development keys to vendor supplied production keys and powers off the system. ("key transition" image)
 |-
 | type
 | boolean
@@ -1222,7 +1222,7 @@ With these options enabled, signtool will dump the verbose and/or debug output t
 
 By default, op-build signs the PNOR with the IBM ''imprint keys''. The imprint keys are a well-known, '''openly-published''' set of keypairs for HW keys A,B,C, where the''' private keys are intentionally exposed'''. 
 
-The imprint keys are used by IBM manufacturing when shipping an IBM-manufactured machine to an end-customer or ODM partner who intends to ''re-imprint'' the root HW keys with their own set of keys. This allows the customer/partner to change the root authorization, or "take control" of the machine. The re-imprinting is done by updating the hash of the HW keys in system SEEPROM. 
+The imprint keys are used by IBM manufacturing when shipping an IBM-manufactured machine to an end-customer or ODM partner who intends to ''re-imprint'' the root HW keys with their own set of keys. This allows the customer/partner to change the root authorization, or "take control" of the machine. The re-imprinting is done by updating the hash of the HW keys in system SEEPROM. 
 
 The use of the imprint keys (as opposed to shipping the box with no keys, or random keys) allows the user to update the SEEPROM without leaving secure mode. However, the customer/partner''' must''' be sure the machine is procured through a trusted channel (i.e. secure supply chain).
 
@@ -1372,16 +1372,16 @@ In production mode, signtool interacts with signframework to retrieve the artifa
 | Do not attempt to get a key or signature for this key.
 |-
 | &lt; ''no option provided'' &gt;
-| Same as "__skip"
+| Same as "__skip"
 |}
 
 Table 8: Special values passed to signtool key options
 
 
 
-''For FW keys P,Q,R:'' The HW key signer must retrieve the public keys for '''any and all '''FW keys P,Q,R that will be used for production. (These keys '''must''' be present in the Prefix header to produce a valid signature.) The HW signer uses the "__getkey" keyword for any key -p, -q, -r required for production; this instructs signtool to retrieve the key and add it to the prefix header. For any key -p, -q, -r not in use for production, the signer uses the "__skip" keyword, or simply omits the option.
+''For FW keys P,Q,R:'' The HW key signer must retrieve the public keys for '''any and all '''FW keys P,Q,R that will be used for production. (These keys '''must''' be present in the Prefix header to produce a valid signature.) The HW signer uses the "__getkey" keyword for any key -p, -q, -r required for production; this instructs signtool to retrieve the key and add it to the prefix header. For any key -p, -q, -r not in use for production, the signer uses the "__skip" keyword, or simply omits the option.
 
-''For HW keys A,B,C:'' The HW key signer must retrieve a signature by '''any and all '''HW keys A,B,C for which the signer has authority. The signer uses the "__get" keyword for any key -a, -b, -c to request a signature and copy of the public key, for that key. (The signer may optionally use "__getsig" instead; this instructs the framework to retrieve only the signature and not the public key. In this case, however, the signtool will be unable to perform the validation of the signature just created. For this reason it is recommended to use "__get"). For any key -a, b, -c over which the signer has no authority, the signer uses the "__skip" keyword, or simply omits the option.
+''For HW keys A,B,C:'' The HW key signer must retrieve a signature by '''any and all '''HW keys A,B,C for which the signer has authority. The signer uses the "__get" keyword for any key -a, -b, -c to request a signature and copy of the public key, for that key. (The signer may optionally use "__getsig" instead; this instructs the framework to retrieve only the signature and not the public key. In this case, however, the signtool will be unable to perform the validation of the signature just created. For this reason it is recommended to use "__get"). For any key -a, b, -c over which the signer has no authority, the signer uses the "__skip" keyword, or simply omits the option.
 
 With the above options, signtool will retrieve the necessary FW keys P,Q,R, build the Prefix header, and request the appropriate signatures by HW keys A,B,C. Any artifacts obtained from signframework will be added to the archive specified by ''--archiveOut.''
 
@@ -1393,7 +1393,7 @@ The value for ''--archiveOut'' may be a full path or relative path. If the value
 
 The value for ''--archiveOut'' may be a directory or a file. If the value ends with '/' it is interpreted as a directory. Otherwise, it is interpreted as a filename. To have signtool write the default filename to the current directory, use '.' (i.e. ''--archiveOut .''). If ''--archiveOut'' is omitted, no file is written.
 
-If the value provided is a directory, signtool will write a default filename of the form "signtool_&lt;ID&gt;.tgz", where &lt;ID&gt; is a unique identifier for this signing operation. If the value is a file, signtool will write the archive to the filename specified. In his case it is suggested to add the extension ".tar.gz" or ".tgz", as signtool adds no default extension. The preferred usage is to specify a directory and let signtool create the filename.
+If the value provided is a directory, signtool will write a default filename of the form "signtool_&lt;ID&gt;.tgz", where &lt;ID&gt; is a unique identifier for this signing operation. If the value is a file, signtool will write the archive to the filename specified. In his case it is suggested to add the extension ".tar.gz" or ".tgz", as signtool adds no default extension. The preferred usage is to specify a directory and let signtool create the filename.
 
 
 == <span id="anchor-42"></span>HW key signing &mdash; steps for stand-alone signing ==
@@ -1474,9 +1474,9 @@ When the operation is done under op-build the signer must use the SB_ARCHIVE_IN 
 
 The FW signer must ensure that all the necessary artifacts are retrieved (or imported) to complete the container. When the operation is done stand-alone, the FW signer controls which artifacts are retrieved via the command-line options -a, -b, -c, -p, -q, -r, using the keywords described previously:
 
-''For FW keys P,Q,R:'' The FW key signer must retrieve the public keys and signatures for '''any and all '''FW keys P,Q,R in use for production. The FW signer uses the "__get" keyword for any option -p, -q, -r, to instruct signtool to retrieve both the public key and the signature. For any key -p, -q, -r not in use, the signer uses the "__skip" keyword, or simply omits the option.
+''For FW keys P,Q,R:'' The FW key signer must retrieve the public keys and signatures for '''any and all '''FW keys P,Q,R in use for production. The FW signer uses the "__get" keyword for any option -p, -q, -r, to instruct signtool to retrieve both the public key and the signature. For any key -p, -q, -r not in use, the signer uses the "__skip" keyword, or simply omits the option.
 
-''For HW keys A,B,C:'' The FW key signer must import a signature, and import or retrieve a public key, for '''all '''three HW keys A,B,C. The signer uses the "__getkey" keyword for any key -a, -b, -c to request the public key from the framework. A public key may also be imported from an archive file.
+''For HW keys A,B,C:'' The FW key signer must import a signature, and import or retrieve a public key, for '''all '''three HW keys A,B,C. The signer uses the "__getkey" keyword for any key -a, -b, -c to request the public key from the framework. A public key may also be imported from an archive file.
 
 When the operation is done under op-build, the retrieval of artifacts is handled automatically. op-build tells signtool which artifacts to retrieve from the signframework.
 
@@ -1539,7 +1539,7 @@ $ export SB_PROJECT_INI=/path/to/project.ini
 <li>
 <p>Specify the archive file(s) to import:</p>
 <pre>
-$ export SB_ARCHIVE_IN="/path/to/import/fileA.tgz, /path/to/import/fileB.tgz, /path/to/import/fileC.tgz"
+$ export SB_ARCHIVE_IN="/path/to/import/fileA.tgz, /path/to/import/fileB.tgz, /path/to/import/fileC.tgz"
 </pre>
 </li>
 
@@ -1592,7 +1592,7 @@ This allows signing to be done independently of op-build, preferably on a machin
 
 This makes independent mode an attractive choice for environments where the op-build machine is not sufficiently secure for signing, or simply not purposed for signing. And it is the most flexible, since there is really no restriction on where, or in what sequence, the signing must be done. Each HW key signer or FW key signer could sign on a different system, at his/her convenience. 
 
-Independent mode is also intended to provide a way for the signing organization to employ a "method of choice" for signing, i.e. any method capable of generating a ECDSA p521 signature. (The ''signframework'' interface is an example of an alternate signing method, although the current implementation only supports signframework in production mode.)  Signtool's default signing method for independent mode is openssl, and there is currently no facility to specify a different method (although this is a possible future enhancement for signtool).
+Independent mode is also intended to provide a way for the signing organization to employ a "method of choice" for signing, i.e. any method capable of generating a ECDSA p521 signature. (The ''signframework'' interface is an example of an alternate signing method, although the current implementation only supports signframework in production mode.)  Signtool's default signing method for independent mode is openssl, and there is currently no facility to specify a different method (although this is a possible future enhancement for signtool).
 
 == <span id="anchor-50"></span>Adding your public keys ==
 
@@ -2222,7 +2222,7 @@ $ op-build BR2_OPENPOWER_SECUREBOOT_KEY_TRANSITION_TO_DEV=y \
 
 == <span id="anchor-67"></span>Building a development-to-production transition PNOR  ==
 
-The development-to-production transition PNOR will re-imprint a SEEPROM value currently under the authority of the Imprint keys with a SEEPROM value under the authority of the Production keys. In other words, it will update the HW keys hash in SEEPROM with the a new value, which is the HW keys hash of the new production keys. This done by the ODM vendor, for example, to establish authority over machines to be branded or resold by the the vendor.
+The development-to-production transition PNOR will re-imprint a SEEPROM value currently under the authority of the Imprint keys with a SEEPROM value under the authority of the Production keys. In other words, it will update the HW keys hash in SEEPROM with a new value, which is the HW keys hash of the new production keys. This done by the ODM vendor, for example, to establish authority over machines to be branded or resold by the the vendor.
 
 As mentioned previously, the use of the imprint keys (as opposed to receiving a box with no keys, or random keys) allows the user to update the SEEPROM without leaving secure mode. However, the customer''' must''' be sure the machine is procured through a trusted channel (i.e. secure supply chain).
 
@@ -2367,7 +2367,7 @@ PATH=/preferred/install/path/:$PATH
 
 == <span id="anchor-76"></span>Running signtool using op-build binaries ==
 
-To run signtool and signframework on an op-build system, but outside the op-build environment, you may use the executables built under op-build. Simply set your execution PATH to include the op-build "host" executable directory. For example:
+To run signtool and signframework on an op-build system, but outside the op-build environment, you may use the executables built under op-build. Simply set your execution PATH to include the op-build "host" executable directory. For example:
 
 <pre>
 $ PATH=$HOME/op-build/output/host/usr/bin/:$PATH
@@ -2580,13 +2580,13 @@ $ op-build BR2_OPENPOWER_SECUREBOOT_SIGN_MODE=production \
 
 
 
-The POWER firmware signing process aims to produce an installable firmware package that that can be trusted as authentic, regardless of the method by which the package was obtained (by download, from install media, etc.). The POWER firmware Secure Boot function can provide this assurance by checking cryptographic signatures contained in the firmware package (the component container metadata), at the point the firmware is loaded, and comparing the signing keys to a known-good value "burned" into to system NVRAM. It is important for the end-user to be able to trust any firmware that passes Secure Boot. And so it is critical for IBM, and it's ODM vendor partners, to release only legitimate packages as-signed. Any breach of this model may erode customer confidence in IBM products.
+The POWER firmware signing process aims to produce an installable firmware package that that can be trusted as authentic, regardless of the method by which the package was obtained (by download, from install media, etc.). The POWER firmware Secure Boot function can provide this assurance by checking cryptographic signatures contained in the firmware package (the component container metadata), at the point the firmware is loaded, and comparing the signing keys to a known-good value "burned" into to system NVRAM. It is important for the end-user to be able to trust any firmware that passes Secure Boot. And so it is critical for IBM, and it's ODM vendor partners, to release only legitimate packages as-signed. Any breach of this model may erode customer confidence in IBM products.
 
-To ensure the legitimacy of packages released as "signed firmware", IBM (or the ODM) must be confident that the signing process is free from vulnerabilities. If an attacker is able to subvert the signing process, it may be possible for the attacker to inject rogue code into a legitimately signed package, or to be able to obtain legitimate signatures for rogue code that the attacker may distribute independently. While these threats are relatively difficult to carry out, since the firmware signing process typically occurs "in-house", close (in time) to the point of manufacture, and (typically) by a small number of individuals, the threats must be understood, and mitigated as needed. This section attempts to identify these threats and vulnerabilities.
+To ensure the legitimacy of packages released as "signed firmware", IBM (or the ODM) must be confident that the signing process is free from vulnerabilities. If an attacker is able to subvert the signing process, it may be possible for the attacker to inject rogue code into a legitimately signed package, or to be able to obtain legitimate signatures for rogue code that the attacker may distribute independently. While these threats are relatively difficult to carry out, since the firmware signing process typically occurs "in-house", close (in time) to the point of manufacture, and (typically) by a small number of individuals, the threats must be understood, and mitigated as needed. This section attempts to identify these threats and vulnerabilities.
 
 == <span id="anchor-83"></span>Vulnerabilities in the hand-off of HW key signatures to FW key signers ==
 
-In the production signing process, the HW key signing may be done as a stand-alone operation, with the completed signatures "handed off" to the FW key signers. The hand-off archive contains artifacts that will be imported by the FW key signers, including. This section considers the potential vulnerabilities in the hand-off process.
+In the production signing process, the HW key signing may be done as a stand-alone operation, with the completed signatures "handed off" to the FW key signers. The hand-off archive contains artifacts that will be imported by the FW key signers, including. This section considers the potential vulnerabilities in the hand-off process.
 
 ''Type of attack'': Replace legitimate artifacts in the archive with rogue artifacts, to fool FW signer into importing them.
 
