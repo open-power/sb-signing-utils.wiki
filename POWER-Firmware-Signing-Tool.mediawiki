@@ -4,7 +4,7 @@
 
 <font size="+2">'''Users and Signers Guide'''</font>
 
-<span id="anchor"></span>Version 0.4 draft 2
+<span id="anchor"></span>Version 0.5
 
 
 Author: Dave Heller (hellerda at us.ibm.com)
@@ -2599,7 +2599,7 @@ In the production signing process, the HW key signing may be done as a stand-alo
 ''Bad actors'':
 
 * Intermediary who is able to intercept and alter the archive during the hand-off, i.e. a man-in-the-middle attack.
-* A trusted (but rogue) HW key signer who provides a compromised archive the the HW key signer, i.e. an insider attack.
+* A trusted (but rogue) HW key signer who provides a compromised archive to the HW key signer, i.e. an insider attack.
 
 ''Summary of attacks'':
 
