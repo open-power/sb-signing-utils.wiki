@@ -268,6 +268,19 @@ These variables may be set for signtool running under op-build or stand-alone, a
 | Default
 | &lt; unset &gt;
 |-
+| rowspan="4" | SB_PROJECT_INI_TRANS
+| Description
+| Same as above but recognized for the transition "to" container only (SBKTRAND).  If set, takes precedence over SB_PROJECT_INI for this container.
+|-
+| type
+| string
+|-
+| Permitted values
+| valid path to INI file
+|-
+| Default
+| &lt; unset &gt;
+|-
 | rowspan="4" | SB_VALIDATE
 | Description
 | If true, perform all intra-container checks normally done during secure-boot, including validating payload hashes, and signatures
@@ -284,6 +297,19 @@ These variables may be set for signtool running under op-build or stand-alone, a
 | rowspan="4" | SB_VERIFY
 | Description
 | If set, verify that the hash of the HW keys A,B,C in the container header matches the provided value, emulating the check done a boot time to compare against the value in system SEEPROM. If the check fails, the build is halted. If the check passes, this container should secure-boot on a machine with this hash installed.
+|-
+| type
+| string
+|-
+| Permitted values
+| a hexascii string containing the hash value, or the path to a file containing this data
+|-
+| Default
+| &lt; unset &gt;
+|-
+| rowspan="4" | SB_VERIFY_TRANS
+| Description
+| Same as above but recognized for the transition "to" container only (SBKTRAND).  If set, takes precedence over SB_VERIFY for this container.
 |-
 | type
 | string
@@ -674,6 +700,10 @@ Following is a list of properties supported by the INI:
 | [signtool]
 | same as SB_VERIFY
 |-
+| verify_trans
+| [signtool]
+| same as SB_VERIFY_TRANS
+|-
 | pass_on_validation_error
 | [signtool]
 | same as SB_PASS_ON_ERROR
@@ -735,9 +765,7 @@ One functional advantage to using an INI file: Because of the precedence, any pr
 
 == <span id="anchor-20"></span>Properties set via op-build configuration ==
 
-There are a few properties that may be set via op-build _defconfig, or in some cases, '''must''' be set via the _defconfig:
-
-
+There are a few properties that may be set via op-build _defconfig:
 
 {|
 | align="center" | '''Option'''
@@ -746,18 +774,6 @@ There are a few properties that may be set via op-build _defconfig, or in some c
 | BR2_OPENPOWER_SECUREBOOT_SIGN_MODE
 | Description
 | same as SB_SIGN_MODE
-|-
-| BR2_OPENPOWER_SECUREBOOT_CONTAINER_VALIDATE
-| Description
-| same as SB_VALIDATE
-|-
-| BR2_OPENPOWER_SECUREBOOT_CONTAINER_VERIFY
-| Description
-| same as SB_VERIFY
-|-
-| BR2_OPENPOWER_SECUREBOOT_PASS_ON_VALIDATION_ERROR
-| Description
-| same as SB_PASS_ON_ERROR
 |-
 | rowspan="4" | BR2_OPENPOWER_SECUREBOOT_NO_KEY_TRANSITION
 | Description
@@ -803,7 +819,6 @@ Table 6: Configuration properties settable via op-build _defconfg
 
 * BR2_OPENPOWER_SECUREBOOT_SIGN_MODE may be set in the _defconfig, or on the op-build command line.
 * BR2_OPENPOWER_SECUREBOOT_NO_KEY_TRANSITION, BR2_OPENPOWER_SECUREBOOT_KEY_TRANSITION_TO_DEV and BR2_OPENPOWER_SECUREBOOT_KEY_TRANSITION_TO_PROD may be set in the _defconfig, or on the op-build command line.
-* BR2_OPENPOWER_SECUREBOOT_CONTAINER_VALIDATE, BR2_OPENPOWER_SECUREBOOT_CONTAINER_VERIFY and BR2_OPENPOWER_SECUREBOOT_PASS_ON_VALIDATION_ERROR may be set in the _defconfig, or on the op-build command line.
 
 == <span id="anchor-21"></span>Recommendations on which configuration methods to use ==
 
@@ -1287,7 +1302,7 @@ To understand how signing works in production mode, it is helpful to understand 
 
 For OpenPOWER firmware: There are three general ways one can sign an image to be included in an op-build generated PNOR:
 
-# ''in situ'' &mdash; Sign directly under op-build, during a full ''op-build'' operation, or during the final ''openpower-pnor-rebuild'' step. The signframework requires the the user to enter a password, so in production mode, signing is interactive. 
+# ''in situ'' &mdash; Sign directly under op-build, during a full ''op-build'' operation, or during the final ''openpower-pnor-rebuild'' step. The signframework requires the user to enter a password, so in production mode, signing is interactive. 
 # ''import/export'' &mdash; op-build is run once to generate the signing requests (blobs to be signed); archives containing these blobs (''prefix header'' or ''firmware header'') are exported from op-build and received by the signer; the signer signs and returns (an archive containing) the signatures; the signatures are imported back to op-build for a final run that creates a completed container.
 # ''ad-hoc'' &mdash; Similar to import/export: but rather than receiving a blob exported from op-build, the signer generates the blob to be signed directly, using signtool, during the signing operation. This is supported for HW key signing only (since FW key signing is tied to the image produced by op-build). The signatures are imported back to op-build for a final run that creates a completed container.
 
@@ -2163,7 +2178,7 @@ $ hashkeys -a hw_key_a.key -b hw_key_b.key -c hw_key_c.key --outfile hw_keys_has
 </pre>
 
 
-Then, the either of the following values for SB_VERIFY will work:
+Then, either of the following values for SB_VERIFY will work:
 
 <pre>
 export SB_VERIFY=\
@@ -2222,7 +2237,7 @@ $ op-build BR2_OPENPOWER_SECUREBOOT_KEY_TRANSITION_TO_DEV=y \
 
 == <span id="anchor-67"></span>Building a development-to-production transition PNOR  ==
 
-The development-to-production transition PNOR will re-imprint a SEEPROM value currently under the authority of the Imprint keys with a SEEPROM value under the authority of the Production keys. In other words, it will update the HW keys hash in SEEPROM with a new value, which is the HW keys hash of the new production keys. This done by the ODM vendor, for example, to establish authority over machines to be branded or resold by the the vendor.
+The development-to-production transition PNOR will re-imprint a SEEPROM value currently under the authority of the Imprint keys with a SEEPROM value under the authority of the Production keys. In other words, it will update the HW keys hash in SEEPROM with a new value, which is the HW keys hash of the new production keys. This done by the ODM vendor, for example, to establish authority over machines to be branded or resold by the vendor.
 
 As mentioned previously, the use of the imprint keys (as opposed to receiving a box with no keys, or random keys) allows the user to update the SEEPROM without leaving secure mode. However, the customer''' must''' be sure the machine is procured through a trusted channel (i.e. secure supply chain).
 
@@ -2254,22 +2269,27 @@ The FW keys signers' operation is similar to the process described in the Produc
 For FW key signing under op-build:
 
 <ol style="list-style-type: decimal;">
-<li>Prepare an INI file in the manner described for production mode operation, and set the the path to the INI via the platform _defconfig, or in the shell environment.
+<li>Prepare an INI file in the manner described for production mode operation, and set the path to the INI via the platform _defconfig, or in the shell environment.
 <pre>
 $ export SB_PROJECT_INI=/path/to/project.ini
 </pre>
 </li>
 
-<li>Optionally enable validation and verification. Because the operation is a hybrid of local and production mode operations, you must set the SB_VERIFY value for the local mode operations using the environment value, and set the value for the production mode operations using the INI. For example:
+<li>Optionally enable validation and verification.  Because the operation is a hybrid of local and production mode operations you must set SB_VERIFY for the local mode operations and set SB_VERIFY_TRANS for production mode operations.  The  SB_VERIFY_TRANS value will be used to verify the transition "to" container (SBKTRAND) and the SB_VERIFY value will be used to verify all other containers, i.e. the transition "from" containers.  (If SB_VERIFY_TRANS is not set, SB_VERIFY will be used for the "to" container, which will result in a verification failure in this case as the "to" container is signed by different HW keys.)  For example:
 <pre>
 $ export SB_VALIDATE=y
 $ export SB_VERIFY=$HOME/op-build/openpower/package/sb-signing-utils/keys/hw_keys_hash_Imprint.md
+$ export SB_VERIFY_TRANS=$HOME/op-build/openpower/package/sb-signing-utils/keys/hw_keys_hash_Production.md
+</pre>
 
+Alternately you may set these values in your INI:
+<pre>
 $ cat /tmp/project.ini
 ...
 [signtool]
 validate=y
-verify=/path/to/hw_keys_hash_Production.md
+verify=/path/to/hw_keys_hash_Imprint.md
+verify_trans=/path/to/hw_keys_hash_Production.md
 </pre>
 </li>
 
