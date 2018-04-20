@@ -4,7 +4,7 @@
 
 <font size="+2">'''Users and Signers Guide'''</font>
 
-<span id="anchor"></span>Version 0.5.1
+<span id="anchor"></span>Version 0.5.2
 
 
 Author: Dave Heller (hellerda at us.ibm.com)
@@ -2747,6 +2747,125 @@ But the vulnerably runs deeper than this, and touches the very essence of secure
 === <span id="anchor-95"></span>Conclusions ===
 
 In sum: if the signframework client is run from the machine where the container is constructed (i.e. the &quot;build&quot; machine), then that machine should be protected using the strongest security methods available to ensure it's integrity: This includes: secure boot of firmware and OS; driver signing (kernel space); codesigning of packages (user space); selinux, apparmor or equivalent; enforcement of any standard administrative policy to ensure integrity, e.g. password aging, restricting root login, use of su or sudo, etc.
+
+= <span id="anchor-96"></span>Appendix A: Special cases =
+
+This section covers special cases for signing operations that deviate from, or have additional steps to, the operations described previously.
+
+== <span id="anchor-97"></span>Production mode HW key signing when keyholders are not co-located ==
+
+Co-located here means public keys A,B,C and P,Q,R can all be retrieved from the same signing server.  If one or more keys resides in a different signing server, a &quot;key import&quot; operation is required.
+
+If a HW key signer A,B,C needs to create a HW key signature over a FW key P,Q,R, and the FW key cannot be retrieved from the same signing server as the HW key, the HW key signer must ''import'' the FW key (or keys).  The import is performed during the HW key signing, using an import file prepared in advance.
+
+The import file is prepared by the FW key holder (or anyone with authority to retrieve the public key).  A FW key ''signature'' is not required here, only the public key.
+
+In short: the operation is identical to that described in &quot;HW key signing – steps for stand-alone signing&quot; for Production mode, but with an extra step that must be performed first.
+
+
+'''Step 0: Export the FW public key(s) to an archive'''
+
+This step is performed by the FW key holder, or anyone with authority to retrieve the public key.
+
+<ol style="list-style-type: decimal;">
+<li>Prepare a project INI with the appropriate values for the FW key holder's signframework account and credentials, and the address of the signing server.</li>
+
+<li><p>Run signtool per the following examples:</p>
+
+<p>Example 1: FW keys P,Q are in use.  The archive containing FW public keys P,Q will be written to /tmp/.</p>
+
+<pre>
+$ crtSignedContainer.sh \
+  --mode production \
+  --sign-project-config /tmp/project.ini \
+  --swKeyP __getkey \
+  --swKeyQ __getkey \
+  --archiveOut /tmp/
+</pre>
+
+<p>Example 2: Only FW key P is in use.  The archive containing FW public key P will be written to /tmp/.</p>
+
+<pre>
+$ crtSignedContainer.sh \
+  --mode production \
+  --sign-project-config /tmp/project.ini \
+  --swKeyP __getkey \
+  --archiveOut /tmp/
+</pre>
+</li>
+
+<li> Deliver the archive file created by ''--archiveOut'' to the HW key signer(s).</li>
+</ol>
+
+'''Step 1: Import and sign the FW public key(s), and generate an archive containing the HW key signature(s)'''
+
+This step is performed by the HW key signer.  It's identical to the operation described in &quot;HW key signing – steps for stand-alone signing&quot;, adding ''--archiveIn'' pointing to the file created in step 0.
+
+<ol style="list-style-type: decimal;">
+<li>Prepare a project INI with the appropriate values for the HW key holder's signframework account and credentials, and the address of the signing server.</li>
+
+<li><p>Run signtool per the following examples:</p>
+
+<p>Example 1: HW key signer has authority over all three HW keys A,B,C.  FW keys P,Q,R are all in use.  One or more FW keys P,Q,R is expected to be in the archive specified by ''--archiveIn''.  The others will be retrieved from the signing server.  The archive containing HW key signatures A,B,C, will be written to /tmp/.</p>
+
+<pre>
+$ crtSignedContainer.sh \
+  --mode production \
+  --sign-project-config /tmp/project.ini \
+  --archiveIn /tmp/signtool_TIMESTAMP_IMAGE.tgz \
+  --flags 0x80000000 \
+  --hwKeyA __get \
+  --hwKeyB __get \
+  --hwKeyC __get \
+  --swKeyP __getkey \
+  --swKeyQ __getkey \
+  --swKeyR __getkey \
+  --archiveOut /tmp/
+</pre>
+
+<p>Example 2: HW key signer has authority over only HW key A. Only FW key P is in use.  The FW key P is expected to be in the archive specified by ''--archiveIn''.  No FW keys are retrieved from the signing server.  The archive containing HW key signature A will be written to /tmp/.</p>
+
+<pre>
+$ crtSignedContainer.sh \
+  --mode production \
+  --sign-project-config /tmp/project.ini \
+  --archiveIn /tmp/signtool_TIMESTAMP_IMAGE.tgz \
+  --flags 0x80000000 \
+  --hwKeyA __get \
+  --swKeyP __getkey \
+  --archiveOut /tmp/
+</pre>
+</li>
+
+<li> Deliver the archive file created by ''--archiveOut'' to the FW key signer(s).  See previous Production mode instructions to continue the process.</li>
+</ol>
+
+Notes:
+
+* Step 0 performs no operations with HW keys at all.
+* In Step 1, the command line options ''--swKeyP'', ''--swKeyQ'', ''--swkeyR'' are identical regardless of whether the key comes from the signing server or the from import.
+* The archive generated by Step 1 will be the same whether the FW keys come from the signing server or from the import.
+
+
+'''Requirements for sign project basenames:'''
+
+Recall the project basenames are specified in the INI like this:
+
+<pre>
+[signproject]
+hw_signing_project_basename = sign_ecc_pwr_hw_key
+fw_signing_project_basename = sign_ecc_pwr_fw_key_op_bld
+getpubkey_project_basename = getpubkeyecc
+</pre>
+
+In the INI file used in Step 0:
+* The value of ''fw_signing_project_basename'' is the correct value to retrieve the FW keys from the signframework.
+* The value of ''hw_signing_project_basename'' doesn't matter here, and may be omitted
+
+In the INI file used in Step 1:
+* The value of ''hw_signing_project_basename'' is the correct value to retrieve the HW keys and signatures from the signframework.
+* The value of ''fw_signing_project_basename'' '''must match the value used in Step 0'''.  If in Step 1, there is a mix of FW keys coming from the signing server and from import, it means the value of ''fw_signing_project_basename'' must be the same for ''both'' signing frameworks.  If however, Step 1 ''only'' imports keys via ''--archiveIn'', the value of fw_signing_project_basename can simply be set to whatever is used for the Step 0 signframework.
+* That said: if ''any'' of the HW key signing operations A,B,C retrieve FW keys from the signframework, again the values must be the same between signframeworks.  The reason is: at the op-build operation, where multiple &quot;Step 1&quot; archives are imported, a mismatch in the value of ''fw_signing_project_basename'' will be problematic at that point.
 
 
 
