@@ -1348,9 +1348,6 @@ The following prefix header fields are affected by the stand-alone signing proce
 | align="center" | '''Field'''
 | align="center" | '''Action for correctness'''
 |-
-| code-start-offset
-| Ensure proper value to --''code-start-offset'' command-line option
-|-
 | flags
 | Ensure proper value to --''flags'' command-line option
 |-
@@ -1431,7 +1428,6 @@ $ PATH=/usr/local/bin:$PATH
 $ crtSignedContainer.sh \
   --mode production \
   --sign-project-config /tmp/project.ini \
-  --code-start-offset 0x00000180 \
   --flags 0x80000000 \
   --hwKeyA __get \
   --hwKeyB __get \
@@ -1447,7 +1443,6 @@ Example 2: HW key signer has authority over only HW key A. Only FW key P is in u
 $ crtSignedContainer.sh \
   --mode production \
   --sign-project-config /tmp/project.ini \
-  --code-start-offset 0x00000180 \
   --flags 0x80000000 \
   --hwKeyA __get \
   --swKeyP __getkey \
@@ -1512,7 +1507,6 @@ $ PATH=/usr/local/bin:$PATH
 $ crtSignedContainer.sh \
   --mode production \
   --sign-project-config /tmp/project.ini \
-  --code-start-offset 0x00000180 \
   --flags 0x80000000 \
   --hwKeyA __getkey \
   --hwKeyB __getkey \
@@ -1775,7 +1769,6 @@ $ PATH=/usr/local/bin:$PATH
 <pre>
 $ crtSignedContainer.sh \
   --mode independent \
-  --code-start-offset 0x00000180 \
   --flags 0x80000000 \
   --hwKeyA /tmp/keys/hw_key_a.key \
   --hwKeyB /tmp/keys/hw_key_b.key \
@@ -1789,7 +1782,6 @@ $ crtSignedContainer.sh \
 <pre>
 $ crtSignedContainer.sh \
   --mode independent \
-  --code-start-offset 0x00000180 \
   --flags 0x80000000 \
   --hwKeyA /tmp/keys/hw_key_a.key \
   --swKeyP /tmp/keys/sw_key_p.pub \
@@ -2252,7 +2244,6 @@ HW key signers typically prepare signatures in advance, using a process like tha
 $ crtSignedContainer.sh \
   --mode production \
   --sign-project-config /tmp/project.ini \
-  --code-start-offset 0x00000180 \
   --flags 0x80000001 \
   --hwKeyA __get \
   --swKeyP __getkey \
