@@ -2381,7 +2381,7 @@ PATH=/preferred/install/path/:$PATH
 To run signtool and signframework on an op-build system, but outside the op-build environment, you may use the executables built under op-build. Simply set your execution PATH to include the op-build "host" executable directory. For example:
 
 <pre>
-$ PATH=$HOME/op-build/output/host/usr/bin/:$PATH
+$ PATH=$PATH:$HOME/op-build/output/host/usr/bin
 </pre>
 
 
